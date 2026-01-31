@@ -13,6 +13,27 @@ class AppLockerGenerator:
     """Generate AppLocker policies in various formats"""
     
     @staticmethod
+    def _escape_xml_string(value: str) -> str:
+        """
+        Escape a string for safe XML use.
+        Prevents XML injection attacks.
+        
+        Args:
+            value: String to escape
+            
+        Returns:
+            Escaped string safe for XML
+        """
+        if not isinstance(value, str):
+            value = str(value)
+        value = value.replace("&", "&amp;")
+        value = value.replace("<", "&lt;")
+        value = value.replace(">", "&gt;")
+        value = value.replace('"', "&quot;")
+        value = value.replace("'", "&apos;")
+        return value
+    
+    @staticmethod
     def generate_xml(policy_config: Dict) -> str:
         """
         Generate AppLocker XML from policy configuration
@@ -52,8 +73,8 @@ class AppLockerGenerator:
             parent,
             "FilePathRule",
             Id=str(uuid.uuid4()),
-            Name=rule.get('name', 'Unnamed Rule'),
-            Description=rule.get('description', ''),
+            Name=AppLockerGenerator._escape_xml_string(rule.get('name', 'Unnamed Rule')),
+            Description=AppLockerGenerator._escape_xml_string(rule.get('description', '')),
             UserOrGroupSid=rule.get('sid', 'S-1-1-0'),
             Action=rule.get('action', 'Deny')
         )
